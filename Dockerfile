@@ -9,7 +9,7 @@ RUN npm run build && node scripts/prepare-ocr.mjs
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=8080 OCR_LANG_PATH=/app/ocr-lang
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY --from=build /app/package.json /app/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
