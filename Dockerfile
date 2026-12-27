@@ -14,6 +14,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
+COPY --from=build /app/src/App.tsx ./src/App.tsx
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/ocr-lang ./ocr-lang
 RUN mkdir -p .local/ocr && chown -R node:node /app
