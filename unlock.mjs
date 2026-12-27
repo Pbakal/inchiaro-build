@@ -1,0 +1,11 @@
+import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { createDecipheriv } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+const encrypted = await readFile('source.enc');
+if (!process.env.SOURCE_KEY) throw new Error('SOURCE_KEY build secret is required');
+const decipher = createDecipheriv('aes-256-gcm', Buffer.from(process.env.SOURCE_KEY, 'hex'), encrypted.subarray(0,12));
+decipher.setAuthTag(encrypted.subarray(12,28));
+const source = Buffer.concat([decipher.update(encrypted.subarray(28)), decipher.final()]);
+await writeFile('/tmp/inchiaro-source.tar.gz', source);
+execFileSync('tar', ['-xzf','/tmp/inchiaro-source.tar.gz','-C','/app']);
+await unlink('/tmp/inchiaro-source.tar.gz');
